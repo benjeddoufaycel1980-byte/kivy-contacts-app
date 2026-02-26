@@ -1,0 +1,33 @@
+name: Build Kivy APK
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Install system dependencies
+      run: |
+        sudo apt update
+        sudo apt install -y python3 python3-pip git zip unzip openjdk-17-jdk
+
+    - name: Install Buildozer
+      run: |
+        pip3 install buildozer
+        pip3 install cython
+
+    - name: Build APK
+      run: |
+        buildozer android debug
+
+    - name: Upload APK
+      uses: actions/upload-artifact@v4
+      with:
+        name: ContactsApp-APK
+        path: bin/*.apk
